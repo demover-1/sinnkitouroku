@@ -31,6 +31,14 @@
     font-size: 16px;
     box-sizing: border-box;
   }
+  button:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+  }
+  button:hover:not(:disabled) {
+    background-color: #0056b3;
+    color: white;
+  }
   .page-title { text-align: center; margin-top: 20px; font-size: 24px; color: #0f172a; }
   #completion-page {
     display: none;
@@ -94,6 +102,12 @@ form.addEventListener("submit", async (e) => {
   e.preventDefault();
   errorMessage.style.display = "none";
 
+  const submitBtn = form.querySelector("button");
+
+  // 連打防止
+  submitBtn.disabled = true;
+  submitBtn.textContent = "送信中...";
+
   const formData = new FormData(form);
   const data = {
     userId: formData.get("userId"),
@@ -108,16 +122,20 @@ form.addEventListener("submit", async (e) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
     });
+
+    // 成功 → 完了画面に切替
+    formPage.classList.remove("active");
+    completionPage.style.height = window.innerHeight + "px";
+    completionPage.style.display = "flex";
+
   } catch(err) {
     console.error("送信エラー:", err);
     errorMessage.style.display = "block";
-    return;
-  }
 
-  // 完了画面に切り替え
-  formPage.classList.remove("active");
-  completionPage.style.height = window.innerHeight + "px";
-  completionPage.style.display = "flex";
+    // 失敗 → ボタンを元に戻してフォームはそのまま
+    submitBtn.disabled = false;
+    submitBtn.textContent = "送信";
+  }
 });
 </script>
 
